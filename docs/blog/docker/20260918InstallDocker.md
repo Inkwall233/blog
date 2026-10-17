@@ -575,3 +575,54 @@ $ docker start -ai myubuntu
 
 ### 守护态运行
 在生产环境中，我们通常需要容器持续运行，不受终端关闭的影响。
+
+#### 核心概念：前台和后台
+当一个终端运行时，有两种模式：前台和后台。
++ 前台模式：容器在前台运行，终端保持打开状态。
++ 后台模式：容器在后台运行，终端关闭后容器也会继续运行。
+```docker
+$ docker run -d 镜像 [命令] [参数...]
+```
+
+#### 容器为什么会“立即停止”
+核心原理：容器的生命周期和主进程绑定
+```mermaid
+flowchart TD
+    subgraph Lifecycle ["Docker 容器的生命周期 = 容器内 PID 1 进程的生命周期"]
+        direction LR
+        Start["主进程启动"] --> Run["容器运行"]
+        Exit["主进程退出"] --> Stop["容器停止"]
+    end
+```
+当你运行 `docker run -d ubuntu:24.04` 时：
+
+1. 容器启动
+2. 没有指定命令，默认执行 `/bin/bash`
+3. 但没有交互式终端（没有 `-it` 参数），bash 发现没有输入源
+4. bash 立即退出
+5. 主进程退出，容器停止
+
+#### 查看后台容器
+查看运行中的容器
+```docker
+$ docker container ls
+CONTAINER ID  IMAGE         COMMAND               CREATED        STATUS       PORTS NAMES
+77b2dc01fe0f  ubuntu:24.04  /bin/sh -c 'while tr  2 minutes ago  Up 1 minute        agitated_wright
+```
+
+查看容器输出的日志
+```docker
+$ docker container logs agitated_wright
+```
+
+实时查看容器输出的日志
+```docker
+$ docker container logs -f agitated_wright
+```
+
+查看已停止的容器
+```docker
+$ docker container ls -a
+```
+加上 `-a` 参数可以查看所有容器，包括已停止的容器
+
