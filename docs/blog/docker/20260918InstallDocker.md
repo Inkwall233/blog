@@ -459,3 +459,119 @@ Docker 镜像并不是一个单纯的文件，而是由一组文件系统叠加�
 容器层与读写
 镜像的每一层都是只读的（Read-Only）。
 当容器启动时，Docker 会在容器层之上，新建一个可读写层（Writable Layer），通常被称为 容器层。
+
+## 操作容器
+### 启动容器
+启动容器有两种方式
++ 新建并启动：基于镜像创建新容器
++ 重新启动： 将已终止的容器重新启动
+
+#### 新建并启动
+基本语法：
+```docker
+$ docker run [选项] 镜像 [命令] [参数...]
+```
+例如
+```docker
+$ docker run ubuntu:24.04 /bin/echo 'Hello world'
+Hello world
+```
+交互容器
+```docker
+$ docker run -it 镜像 [命令] [参数...]
+```
+例如
+```docker
+$ docker run -it ubuntu:24.04 /bin/bash
+```
+参数说明
++ -i： 保持标准输入 (stdin) 打开，允许输入
++ -t： 分配伪终端 (pseudo-TTY)，提供终端界面
++ -it： 交互式模式，分配伪终端并打开标准输入。
++ --name： 容器名称。
++ -p： 映射端口。
++ -v： 挂载卷。
+
+#### docker run 的完整流程
+执行`docker run` 时，Docker 会按照以下流程进行：
+
+```mermaid
+flowchart TD
+    Cmd["docker run ubuntu:24.04 /bin/echo 'Hello'"] --> Step1
+
+    Step1{"1. 检查本地是否有 ubuntu:24.04 镜像"}
+    Step1 -- 有 --> Step1_Yes["使用本地镜像"]
+    Step1 -- 无 --> Step1_No["从 Registry 下载"]
+
+    Step1_Yes --> Step2
+    Step1_No --> Step2
+
+    Step2["2. 创建容器<br/>• 基于镜像的只读层<br/>• 添加一层可读写层（容器存储层）"] --> Step3
+    Step3["3. 配置网络<br/>• 创建虚拟网卡<br/>• 分配 IP 地址<br/>• 连接到 Docker 网桥"] --> Step4
+    Step4["4. 启动容器，执行指定命令"] --> Step5
+    Step5["5. 命令执行完毕，容器停止"]
+```
+
+#### 常用的启动选项
+**基础选项**
+选项|说明|实例
+---|---|---
+-d|后台运行（detach）|`docker run -d ubuntu:24.04 /bin/echo 'Hello world'`
+-it|交互式模式|`docker run -it ubuntu:24.04 /bin/bash`
+--name|指定容器名称|`docker run --name mycontainer ubuntu:24.04 /bin/echo 'Hello world'`
+--rm|容器退出时自动删除|`docker run --rm ubuntu:24.04 /bin/echo 'Hello world'`
+
+**端口映射**
+```docker
+## 将容器的端口 80 映射到宿主机的端口 8080
+$ docker run -p 8080:80 nginx 
+
+## 随机映射端口
+$ docker run -P -d nginx
+
+## 只绑定到localhost
+$ docker run -d -p 127.0.0.1:8080:80 nginx:latest
+```
+
+**数据卷挂载**
+```docker
+## 挂载命名卷
+$ docker run -v myvolume:/container/path 镜像 [命令] [参数...]
+
+## 挂载宿主机目录到容器目录
+$ docker run -v /host/path:/container/path 镜像 [命令] [参数...]
+
+## 只读挂载
+$ docker run -v /host/path:/container/path:ro 镜像 [命令] [参数...]
+```
+
+**环境变量**
+```docker
+## 设置环境变量
+$ docker run -e MY_VAR=value 镜像 [命令] [参数...]
+
+## 从主机环境变量继承
+$ docker run -e MY_VAR=host_var 镜像 [命令] [参数...]
+```
+
+#### 启动已终止的容器
+使用`docker start`命令启动已终止的容器
+
+```docker
+## 查看所有容器（包括已停止的）
+
+$ docker ps -a
+CONTAINER ID  IMAGE   STATUS                     NAMES
+af8bae53bdd3  ubuntu  Exited (0) 2 minutes ago   myubuntu
+
+## 重新启动
+
+$ docker start myubuntu
+
+## 启动并附加终端
+
+$ docker start -ai myubuntu
+```
+
+### 守护态运行
+在生产环境中，我们通常需要容器持续运行，不受终端关闭的影响。

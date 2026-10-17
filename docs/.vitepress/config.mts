@@ -42,4 +42,18 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/inkwall233/' }],
   },
   base: '/blog/',
+
+  markdown: {
+    config(md) {
+      // 将 ```mermaid 代码块转换为 <Mermaid> 客户端组件
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+        const token = tokens[idx]
+        if (token.info.trim() === 'mermaid') {
+          return `<Mermaid graph="${encodeURIComponent(token.content)}" />`
+        }
+        return fence(tokens, idx, options, env, self)
+      }
+    },
+  },
 })

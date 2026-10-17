@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 .vitepress/dist
+**/.vitepress/cache
 
 # Editor directories and files
 .vscode/*
