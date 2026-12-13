@@ -27,7 +27,11 @@ export default defineConfig({
       },
       {
         text: 'JAVA',
-        items: [{ text: 'Spring Boot', link: '/blog/java/20260913springboot' }],
+        items: [
+          { text: 'Spring Boot', link: '/blog/java/20260913springboot' },
+          { text: 'RestTemplate', link: '/blog/java/20261213springboot-rest-template' },
+          { text: 'AOP', link: '/blog/java/20261213springboot-aop' },
+        ],
       },
       {
         text: 'Docker',
